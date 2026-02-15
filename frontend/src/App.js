@@ -192,11 +192,12 @@ const HeroSection = () => {
             <motion.div variants={fadeInUp} className="flex flex-wrap gap-4">
               <Button 
                 size="lg"
-                className="bg-slate-400 text-white rounded-full px-8 py-6 text-lg font-semibold cursor-default"
+                className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-6 text-lg font-semibold btn-primary shadow-lg"
                 data-testid="hero-cta-btn"
-                disabled
+                onClick={() => window.location.href = '/order'}
               >
-                Coming Soon
+                Pre-Order Now
+                <ChevronRight className="w-5 h-5 ml-2" />
               </Button>
               <Button 
                 size="lg"
@@ -894,11 +895,12 @@ const CTASection = () => {
           <motion.div variants={fadeInUp} className="flex flex-wrap justify-center gap-4">
             <Button 
               size="lg"
-              className="bg-slate-500 text-white rounded-full px-10 py-6 text-lg font-semibold cursor-default"
+              className="bg-teal-500 hover:bg-teal-600 text-white rounded-full px-10 py-6 text-lg font-semibold btn-primary shadow-lg shadow-teal-500/30"
               data-testid="cta-preorder-btn"
-              disabled
+              onClick={() => window.location.href = '/order'}
             >
-              Coming Soon
+              Pre-Order Now
+              <ChevronRight className="w-5 h-5 ml-2" />
             </Button>
             <Button 
               size="lg"
