@@ -1,53 +1,993 @@
-import { useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { useState, useEffect } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { 
+  Fingerprint, 
+  Shield, 
+  Bell, 
+  Smartphone, 
+  Clock, 
+  Users, 
+  Building2, 
+  Heart, 
+  Check, 
+  ChevronRight,
+  Menu,
+  X,
+  Pill,
+  Lock,
+  AlertTriangle,
+  Zap,
+  Activity,
+  ChevronDown
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Animation variants
+const fadeInUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+};
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+};
+
+// Navigation Component
+const Navbar = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    helloWorldApi();
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const navLinks = [
+    { href: "#features", label: "Features" },
+    { href: "#how-it-works", label: "How It Works" },
+    { href: "#pricing", label: "Pricing" },
+    { href: "#impact", label: "Impact" }
+  ];
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
+    <motion.nav 
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled ? "nav-blur shadow-soft border-b border-slate-100" : "bg-transparent"
+      }`}
+      data-testid="navbar"
+    >
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <div className="flex items-center justify-between h-20">
+          {/* Logo */}
+          <a href="#" className="flex items-center gap-2 group" data-testid="logo">
+            <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Lock className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-xl font-bold text-slate-900">PillLock</span>
+          </a>
+
+          {/* Desktop Nav Links */}
+          <div className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-slate-600 hover:text-teal-600 font-medium transition-colors"
+                data-testid={`nav-${link.label.toLowerCase().replace(' ', '-')}`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          {/* CTA Button */}
+          <div className="hidden md:block">
+            <Button 
+              className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-6 py-2 font-semibold btn-primary"
+              data-testid="nav-cta-btn"
+            >
+              Get Started
+            </Button>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            className="md:hidden p-2"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            data-testid="mobile-menu-toggle"
+          >
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden py-4 border-t border-slate-100"
+            data-testid="mobile-menu"
+          >
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="block py-3 text-slate-600 hover:text-teal-600 font-medium"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                {link.label}
+              </a>
+            ))}
+            <Button className="w-full mt-4 bg-teal-600 hover:bg-teal-700 text-white rounded-full">
+              Get Started
+            </Button>
+          </motion.div>
+        )}
+      </div>
+    </motion.nav>
+  );
+};
+
+// Hero Section
+const HeroSection = () => {
+  return (
+    <section className="relative min-h-screen pt-32 pb-20 px-6 md:px-12 overflow-hidden" data-testid="hero-section">
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-teal-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
+      
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          {/* Left Content */}
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
+              <Shield className="w-4 h-4" />
+              Biometric Security Meets Healthcare
+            </motion.div>
+            
+            <motion.h1 
+              variants={fadeInUp}
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight mb-6"
+            >
+              The Right Medication.
+              <br />
+              <span className="gradient-text">The Right Time.</span>
+            </motion.h1>
+            
+            <motion.p 
+              variants={fadeInUp}
+              className="text-lg text-slate-600 mb-8 max-w-lg"
+            >
+              PillLock is a biometric, tamper-resistant medication dispenser that ensures the right person accesses the right medication—instantly and securely.
+            </motion.p>
+            
+            <motion.div variants={fadeInUp} className="flex flex-wrap gap-4">
+              <Button 
+                size="lg"
+                className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-6 text-lg font-semibold btn-primary shadow-lg"
+                data-testid="hero-cta-btn"
+              >
+                Pre-Order Now
+                <ChevronRight className="w-5 h-5 ml-2" />
+              </Button>
+              <Button 
+                size="lg"
+                variant="outline"
+                className="rounded-full px-8 py-6 text-lg font-medium border-slate-200 hover:border-teal-300 hover:bg-teal-50"
+                data-testid="hero-demo-btn"
+              >
+                Watch Demo
+              </Button>
+            </motion.div>
+            
+            {/* Stats */}
+            <motion.div 
+              variants={fadeInUp}
+              className="flex gap-12 mt-12 pt-8 border-t border-slate-100"
+            >
+              <div>
+                <div className="text-3xl font-bold text-slate-900">&lt;0.5s</div>
+                <div className="text-slate-500 text-sm">Unlock Time</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-slate-900">99%+</div>
+                <div className="text-slate-500 text-sm">Accuracy Rate</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-slate-900">24/7</div>
+                <div className="text-slate-500 text-sm">Monitoring</div>
+              </div>
+            </motion.div>
+          </motion.div>
+          
+          {/* Right Content - Product Image */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="relative"
+          >
+            <div className="relative">
+              <img
+                src="https://images.unsplash.com/photo-1733811210700-1976e924074f?w=800&q=80"
+                alt="PillLock Smart Dispenser"
+                className="w-full rounded-3xl shadow-floating hero-image-mask"
+                data-testid="hero-product-image"
+              />
+              
+              {/* Floating Glass Card */}
+              <motion.div
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -right-4 top-1/4 glass-card rounded-2xl p-4 shadow-lg"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
+                    <Clock className="w-6 h-6 text-teal-600" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-500">Next Dose</div>
+                    <div className="text-lg font-bold text-slate-900">8:00 AM</div>
+                  </div>
+                </div>
+              </motion.div>
+              
+              {/* Verified Badge */}
+              <motion.div
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                className="absolute -left-4 bottom-1/4 glass-card rounded-2xl p-3 shadow-lg"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                    <Check className="w-4 h-4 text-green-600" />
+                  </div>
+                  <span className="text-sm font-semibold text-slate-800">Verified</span>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+      
+      {/* Scroll indicator */}
+      <motion.div 
+        animate={{ y: [0, 10, 0] }}
+        transition={{ duration: 2, repeat: Infinity }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-400"
+      >
+        <span className="text-sm">Scroll to explore</span>
+        <ChevronDown className="w-5 h-5" />
+      </motion.div>
+    </section>
+  );
+};
+
+// Problem Section
+const ProblemSection = () => {
+  const problems = [
+    { icon: AlertTriangle, text: "Missed doses leading to health complications", stat: "50%" },
+    { icon: Pill, text: "Wrong medication or double dosing", stat: "30%" },
+    { icon: Users, text: "Unauthorized access to controlled substances", stat: "25%" },
+    { icon: Activity, text: "Preventable hospitalizations yearly", stat: "125K+" }
+  ];
+
+  return (
+    <section className="py-24 md:py-32 px-6 md:px-12 bg-slate-50 noise-overlay" data-testid="problem-section">
+      <div className="max-w-7xl mx-auto relative z-10">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+          className="text-center mb-16"
         >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+          <motion.span variants={fadeInUp} className="text-teal-600 font-semibold text-sm uppercase tracking-wide">
+            The Problem
+          </motion.span>
+          <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mt-4">
+            Medication Non-Adherence is a{" "}
+            <span className="text-orange-500">$528 Billion</span> Problem
+          </motion.h2>
+          <motion.p variants={fadeInUp} className="text-lg text-slate-600 mt-4 max-w-2xl mx-auto">
+            Traditional pill organizers rely entirely on memory. Smart dispensers are slow, bulky, and lack security. There's a safety gap.
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {problems.map((problem, index) => (
+            <motion.div
+              key={index}
+              variants={fadeInUp}
+              className="bg-white rounded-2xl p-6 shadow-soft bento-item border border-slate-100"
+            >
+              <div className="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+                <problem.icon className="w-7 h-7 text-orange-500" />
+              </div>
+              <div className="text-3xl font-bold text-slate-900 mb-2">{problem.stat}</div>
+              <p className="text-slate-600">{problem.text}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Features Section (Bento Grid)
+const FeaturesSection = () => {
+  const features = [
+    {
+      icon: Fingerprint,
+      title: "Biometric Security",
+      description: "Instant fingerprint or facial recognition authentication in under 0.5 seconds. No PINs to forget.",
+      size: "large",
+      image: "https://images.unsplash.com/photo-1585079374502-415f8516dcc3?w=600&q=80"
+    },
+    {
+      icon: Shield,
+      title: "Tamper Detection",
+      description: "Advanced sensors detect any attempt to force open or move the device, triggering instant alerts.",
+      size: "medium"
+    },
+    {
+      icon: Bell,
+      title: "Real-Time Alerts",
+      description: "Caregivers receive instant notifications for missed doses, unauthorized access, or device tampering.",
+      size: "medium"
+    },
+    {
+      icon: Smartphone,
+      title: "Companion App",
+      description: "Track adherence, set schedules, view history, and receive reminders—all from your smartphone.",
+      size: "tall",
+      image: "https://images.unsplash.com/photo-1758691031979-6128d4029604?w=600&q=80"
+    },
+    {
+      icon: Zap,
+      title: "Instant Access",
+      description: "Emergency override ensures critical medications are never delayed.",
+      size: "small"
+    },
+    {
+      icon: Lock,
+      title: "99%+ Accuracy",
+      description: "Industry-leading true approval rate with virtually zero false rejections.",
+      size: "small"
+    }
+  ];
+
+  return (
+    <section id="features" className="py-24 md:py-32 px-6 md:px-12" data-testid="features-section">
+      <div className="max-w-7xl mx-auto">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+          className="text-center mb-16"
+        >
+          <motion.span variants={fadeInUp} className="text-teal-600 font-semibold text-sm uppercase tracking-wide">
+            Features
+          </motion.span>
+          <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mt-4">
+            Security Meets <span className="gradient-text">Simplicity</span>
+          </motion.h2>
+          <motion.p variants={fadeInUp} className="text-lg text-slate-600 mt-4 max-w-2xl mx-auto">
+            PillLock combines four things competitors fail to integrate: speed, security, monitoring, and tamper prevention.
+          </motion.p>
+        </motion.div>
+
+        {/* Bento Grid */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 auto-rows-[200px]"
+        >
+          {/* Large Feature - Biometric */}
+          <motion.div
+            variants={fadeInUp}
+            className="md:col-span-2 md:row-span-2 relative overflow-hidden rounded-2xl bento-item group"
+          >
+            <img 
+              src={features[0].image} 
+              alt={features[0].title}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/50 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-8">
+              <div className="w-14 h-14 bg-teal-500/20 backdrop-blur rounded-xl flex items-center justify-center mb-4 border border-teal-400/30">
+                <Fingerprint className="w-7 h-7 text-teal-300" />
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">{features[0].title}</h3>
+              <p className="text-slate-300">{features[0].description}</p>
+            </div>
+          </motion.div>
+
+          {/* Medium Features */}
+          {features.slice(1, 3).map((feature, index) => (
+            <motion.div
+              key={index}
+              variants={fadeInUp}
+              className="bg-white rounded-2xl p-6 border border-slate-100 shadow-soft bento-item flex flex-col"
+            >
+              <div className="w-12 h-12 feature-icon rounded-xl flex items-center justify-center mb-4">
+                <feature.icon className="w-6 h-6 text-teal-600" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
+              <p className="text-slate-600 text-sm flex-grow">{feature.description}</p>
+            </motion.div>
+          ))}
+
+          {/* Tall Feature - App */}
+          <motion.div
+            variants={fadeInUp}
+            className="row-span-2 relative overflow-hidden rounded-2xl bento-item group"
+          >
+            <img 
+              src={features[3].image} 
+              alt={features[3].title}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/50 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <div className="w-12 h-12 bg-teal-500/20 backdrop-blur rounded-xl flex items-center justify-center mb-3 border border-teal-400/30">
+                <Smartphone className="w-6 h-6 text-teal-300" />
+              </div>
+              <h3 className="text-xl font-bold text-white mb-2">{features[3].title}</h3>
+              <p className="text-slate-300 text-sm">{features[3].description}</p>
+            </div>
+          </motion.div>
+
+          {/* Small Features */}
+          {features.slice(4).map((feature, index) => (
+            <motion.div
+              key={index}
+              variants={fadeInUp}
+              className="bg-white rounded-2xl p-6 border border-slate-100 shadow-soft bento-item"
+            >
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 feature-icon rounded-lg flex items-center justify-center flex-shrink-0">
+                  <feature.icon className="w-5 h-5 text-teal-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 mb-1">{feature.title}</h3>
+                  <p className="text-slate-600 text-sm">{feature.description}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// How It Works Section
+const HowItWorksSection = () => {
+  const steps = [
+    {
+      number: "01",
+      title: "Load Medications",
+      description: "Simply fill the compartments with your prescribed medications. Each slot is clearly labeled for easy organization."
+    },
+    {
+      number: "02",
+      title: "Set Your Schedule",
+      description: "Use the companion app to set personalized medication schedules with custom reminders and caregiver notifications."
+    },
+    {
+      number: "03",
+      title: "Verify Your Identity",
+      description: "Place your finger on the biometric sensor. Authentication completes in under 0.5 seconds with 99%+ accuracy."
+    },
+    {
+      number: "04",
+      title: "Dispense & Track",
+      description: "The correct compartment unlocks, medication is dispensed, and your adherence is automatically logged."
+    }
+  ];
+
+  return (
+    <section id="how-it-works" className="py-24 md:py-32 px-6 md:px-12 bg-slate-900" data-testid="how-it-works-section">
+      <div className="max-w-7xl mx-auto">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+          className="text-center mb-16"
+        >
+          <motion.span variants={fadeInUp} className="text-teal-400 font-semibold text-sm uppercase tracking-wide">
+            How It Works
+          </motion.span>
+          <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mt-4">
+            Simple. Secure. <span className="text-teal-400">Seamless.</span>
+          </motion.h2>
+        </motion.div>
+
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+          className="relative"
+        >
+          {/* Timeline line for desktop */}
+          <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-teal-500 via-teal-400 to-transparent" />
+          
+          <div className="space-y-12 lg:space-y-0">
+            {steps.map((step, index) => (
+              <motion.div
+                key={index}
+                variants={fadeInUp}
+                className={`lg:flex items-center gap-12 ${
+                  index % 2 === 0 ? "lg:flex-row" : "lg:flex-row-reverse"
+                }`}
+              >
+                {/* Content */}
+                <div className={`flex-1 ${index % 2 === 0 ? "lg:text-right lg:pr-16" : "lg:text-left lg:pl-16"}`}>
+                  <div className={`bg-slate-800 rounded-2xl p-8 border border-slate-700 ${index % 2 === 0 ? "lg:ml-auto" : "lg:mr-auto"} max-w-md`}>
+                    <span className="text-5xl font-bold text-teal-500/30">{step.number}</span>
+                    <h3 className="text-xl font-bold text-white mt-2 mb-3">{step.title}</h3>
+                    <p className="text-slate-400">{step.description}</p>
+                  </div>
+                </div>
+                
+                {/* Timeline dot */}
+                <div className="hidden lg:flex items-center justify-center relative z-10">
+                  <div className="w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center shadow-lg shadow-teal-500/30">
+                    <span className="text-white font-bold">{index + 1}</span>
+                  </div>
+                </div>
+                
+                {/* Spacer */}
+                <div className="flex-1 hidden lg:block" />
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Target Market Section
+const TargetMarketSection = () => {
+  const markets = [
+    {
+      icon: Heart,
+      title: "Seniors & Chronic Patients",
+      description: "Managing multiple prescriptions with confidence and independence.",
+      color: "bg-rose-100 text-rose-600"
+    },
+    {
+      icon: Users,
+      title: "Caregivers & Families",
+      description: "Peace of mind with real-time monitoring and instant alerts.",
+      color: "bg-blue-100 text-blue-600"
+    },
+    {
+      icon: Building2,
+      title: "Healthcare Facilities",
+      description: "Senior living, rehab centers, and mental health facilities.",
+      color: "bg-purple-100 text-purple-600"
+    }
+  ];
+
+  return (
+    <section className="py-24 md:py-32 px-6 md:px-12" data-testid="target-market-section">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+          >
+            <motion.span variants={fadeInUp} className="text-teal-600 font-semibold text-sm uppercase tracking-wide">
+              Who We Serve
+            </motion.span>
+            <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mt-4 mb-6">
+              Built for Those Who <span className="gradient-text">Need It Most</span>
+            </motion.h2>
+            <motion.p variants={fadeInUp} className="text-lg text-slate-600 mb-8">
+              PillLock serves patients, caregivers, and healthcare providers with a unified solution that bridges the gap between convenience and security.
+            </motion.p>
+            
+            <div className="space-y-4">
+              {markets.map((market, index) => (
+                <motion.div
+                  key={index}
+                  variants={fadeInUp}
+                  className="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors"
+                >
+                  <div className={`w-12 h-12 ${market.color} rounded-xl flex items-center justify-center flex-shrink-0`}>
+                    <market.icon className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 mb-1">{market.title}</h3>
+                    <p className="text-slate-600">{market.description}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+          
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="relative"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1581056771107-24ca5f033842?w=800&q=80"
+              alt="Doctor with patient"
+              className="rounded-3xl shadow-floating"
+              data-testid="trust-image"
+            />
+            <div className="absolute -bottom-6 -left-6 glass-card rounded-2xl p-6 max-w-xs">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-teal-600" />
+                </div>
+                <span className="font-bold text-slate-900">Trusted by Professionals</span>
+              </div>
+              <p className="text-sm text-slate-600">Healthcare providers trust PillLock for secure medication management.</p>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// Pricing Section
+const PricingSection = () => {
+  const plans = [
+    {
+      name: "PillLock Device",
+      price: "$79.99",
+      period: "one-time",
+      description: "The complete biometric medication dispenser",
+      features: [
+        "Biometric fingerprint sensor",
+        "7-day compartment organization",
+        "Tamper detection sensors",
+        "Basic companion app access",
+        "1-year warranty"
+      ],
+      highlighted: false
+    },
+    {
+      name: "Premium Subscription",
+      price: "$4.99",
+      period: "/month",
+      description: "Enhanced monitoring and analytics",
+      features: [
+        "Advanced adherence analytics",
+        "Multi-user caregiver dashboard",
+        "Extended data storage (2 years)",
+        "Priority support",
+        "SMS & email alerts"
+      ],
+      highlighted: true
+    },
+    {
+      name: "Enterprise",
+      price: "Custom",
+      period: "pricing",
+      description: "For healthcare facilities",
+      features: [
+        "Volume discounts",
+        "Integration support",
+        "Dedicated account manager",
+        "Custom branding options",
+        "Staff training included"
+      ],
+      highlighted: false
+    }
+  ];
+
+  return (
+    <section id="pricing" className="py-24 md:py-32 px-6 md:px-12 bg-slate-50 noise-overlay" data-testid="pricing-section">
+      <div className="max-w-7xl mx-auto relative z-10">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+          className="text-center mb-16"
+        >
+          <motion.span variants={fadeInUp} className="text-teal-600 font-semibold text-sm uppercase tracking-wide">
+            Pricing
+          </motion.span>
+          <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mt-4">
+            Invest in <span className="gradient-text">Peace of Mind</span>
+          </motion.h2>
+          <motion.p variants={fadeInUp} className="text-lg text-slate-600 mt-4 max-w-2xl mx-auto">
+            Simple, transparent pricing. No hidden fees. 60% gross margin means quality you can afford.
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+          className="grid md:grid-cols-3 gap-8"
+        >
+          {plans.map((plan, index) => (
+            <motion.div
+              key={index}
+              variants={fadeInUp}
+              className={`relative ${plan.highlighted ? "md:-mt-4 md:mb-4" : ""}`}
+            >
+              <Card className={`h-full ${plan.highlighted ? "pricing-highlight border-2 border-teal-500 shadow-floating" : "border border-slate-200 shadow-soft"}`}>
+                <CardContent className="p-8">
+                  {plan.highlighted && (
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-teal-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
+                      Most Popular
+                    </div>
+                  )}
+                  <h3 className="text-xl font-bold text-slate-900 mb-2">{plan.name}</h3>
+                  <div className="flex items-baseline gap-1 mb-2">
+                    <span className="text-4xl font-bold text-slate-900">{plan.price}</span>
+                    <span className="text-slate-500">{plan.period}</span>
+                  </div>
+                  <p className="text-slate-600 mb-6">{plan.description}</p>
+                  
+                  <ul className="space-y-3 mb-8">
+                    {plan.features.map((feature, i) => (
+                      <li key={i} className="flex items-center gap-3">
+                        <div className="w-5 h-5 bg-teal-100 rounded-full flex items-center justify-center flex-shrink-0">
+                          <Check className="w-3 h-3 text-teal-600" />
+                        </div>
+                        <span className="text-slate-600">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  
+                  <Button 
+                    className={`w-full rounded-full py-6 font-semibold ${
+                      plan.highlighted 
+                        ? "bg-teal-600 hover:bg-teal-700 text-white btn-primary" 
+                        : "bg-slate-100 hover:bg-slate-200 text-slate-900"
+                    }`}
+                    data-testid={`pricing-btn-${index}`}
+                  >
+                    {plan.highlighted ? "Subscribe Now" : plan.name === "Enterprise" ? "Contact Sales" : "Buy Now"}
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Impact Section
+const ImpactSection = () => {
+  const impacts = [
+    { number: "125K+", label: "Hospitalizations prevented annually" },
+    { number: "20%", label: "Reduction in medication errors" },
+    { number: "$528B", label: "Healthcare costs addressed" },
+    { number: "∞", label: "Peace of mind for families" }
+  ];
+
+  return (
+    <section id="impact" className="py-24 md:py-32 px-6 md:px-12" data-testid="impact-section">
+      <div className="max-w-7xl mx-auto">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+          className="text-center mb-16"
+        >
+          <motion.span variants={fadeInUp} className="text-teal-600 font-semibold text-sm uppercase tracking-wide">
+            Social Impact
+          </motion.span>
+          <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mt-4">
+            Making Healthcare <span className="gradient-text">Safer</span>
+          </motion.h2>
+          <motion.p variants={fadeInUp} className="text-lg text-slate-600 mt-4 max-w-2xl mx-auto">
+            If even 20% of high-risk patients used secure biometric dispensing, thousands of medication-related emergencies could be prevented.
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8"
+        >
+          {impacts.map((impact, index) => (
+            <motion.div
+              key={index}
+              variants={fadeInUp}
+              className="text-center"
+            >
+              <div className="text-5xl font-bold gradient-text mb-2">{impact.number}</div>
+              <p className="text-slate-600">{impact.label}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// CTA Section
+const CTASection = () => {
+  return (
+    <section className="py-24 md:py-32 px-6 md:px-12 relative overflow-hidden" data-testid="cta-section">
+      {/* Background Image */}
+      <div className="absolute inset-0">
+        <img
+          src="https://images.unsplash.com/photo-1758686253692-2d6921de12dd?w=1600&q=80"
+          alt="Happy senior couple"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-slate-900/80" />
+      </div>
+      
+      <div className="max-w-4xl mx-auto relative z-10 text-center">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+        >
+          <motion.h2 
+            variants={fadeInUp}
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6"
+          >
+            Ready to Transform Medication Management?
+          </motion.h2>
+          <motion.p 
+            variants={fadeInUp}
+            className="text-xl text-slate-300 mb-8 max-w-2xl mx-auto"
+          >
+            Join thousands of families who trust PillLock for secure, accountable medication dispensing. Pre-order today and be among the first to experience the future of healthcare safety.
+          </motion.p>
+          <motion.div variants={fadeInUp} className="flex flex-wrap justify-center gap-4">
+            <Button 
+              size="lg"
+              className="bg-teal-500 hover:bg-teal-600 text-white rounded-full px-10 py-6 text-lg font-semibold btn-primary shadow-lg shadow-teal-500/30"
+              data-testid="cta-preorder-btn"
+            >
+              Pre-Order Now - $79.99
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </Button>
+            <Button 
+              size="lg"
+              variant="outline"
+              className="rounded-full px-10 py-6 text-lg font-medium border-white/30 text-white hover:bg-white/10"
+              data-testid="cta-contact-btn"
+            >
+              Contact Sales
+            </Button>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Footer
+const Footer = () => {
+  return (
+    <footer className="bg-slate-900 text-white py-16 px-6 md:px-12" data-testid="footer">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-4 gap-12 mb-12">
+          {/* Brand */}
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-10 h-10 bg-teal-500 rounded-xl flex items-center justify-center">
+                <Lock className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold">PillLock</span>
+            </div>
+            <p className="text-slate-400 max-w-md mb-6">
+              The biometric, tamper-resistant medication dispenser that ensures the right person accesses the right medication at the right time.
+            </p>
+            <p className="text-slate-500 text-sm">
+              Medication errors should be preventable. PillLock makes that possible.
+            </p>
+          </div>
+          
+          {/* Links */}
+          <div>
+            <h4 className="font-semibold mb-4">Product</h4>
+            <ul className="space-y-3">
+              <li><a href="#features" className="text-slate-400 hover:text-teal-400 transition-colors">Features</a></li>
+              <li><a href="#how-it-works" className="text-slate-400 hover:text-teal-400 transition-colors">How It Works</a></li>
+              <li><a href="#pricing" className="text-slate-400 hover:text-teal-400 transition-colors">Pricing</a></li>
+              <li><a href="#" className="text-slate-400 hover:text-teal-400 transition-colors">FAQ</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 className="font-semibold mb-4">Company</h4>
+            <ul className="space-y-3">
+              <li><a href="#" className="text-slate-400 hover:text-teal-400 transition-colors">About Us</a></li>
+              <li><a href="#impact" className="text-slate-400 hover:text-teal-400 transition-colors">Impact</a></li>
+              <li><a href="#" className="text-slate-400 hover:text-teal-400 transition-colors">Careers</a></li>
+              <li><a href="#" className="text-slate-400 hover:text-teal-400 transition-colors">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        
+        <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-slate-500 text-sm">
+            © 2026 PillLock. All rights reserved.
+          </p>
+          <div className="flex gap-6">
+            <a href="#" className="text-slate-500 hover:text-slate-400 text-sm">Privacy Policy</a>
+            <a href="#" className="text-slate-500 hover:text-slate-400 text-sm">Terms of Service</a>
+            <a href="#" className="text-slate-500 hover:text-slate-400 text-sm">FDA Compliance</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+// Main Landing Page
+const LandingPage = () => {
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      <HeroSection />
+      <ProblemSection />
+      <FeaturesSection />
+      <HowItWorksSection />
+      <TargetMarketSection />
+      <PricingSection />
+      <ImpactSection />
+      <CTASection />
+      <Footer />
     </div>
   );
 };
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="*" element={<LandingPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
