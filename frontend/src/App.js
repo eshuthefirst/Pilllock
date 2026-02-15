@@ -57,7 +57,8 @@ const Navbar = () => {
     { href: "#how-it-works", label: "How It Works" },
     { href: "#pricing", label: "Pricing" },
     { href: "#impact", label: "Impact" },
-    { href: "/order", label: "Order", isRoute: true }
+    { href: "/order", label: "Order", isRoute: true },
+    { href: "/premium", label: "Premium", isRoute: true }
   ];
 
   return (
