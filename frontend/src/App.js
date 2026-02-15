@@ -56,7 +56,8 @@ const Navbar = () => {
     { href: "#features", label: "Features" },
     { href: "#how-it-works", label: "How It Works" },
     { href: "#pricing", label: "Pricing" },
-    { href: "#impact", label: "Impact" }
+    { href: "#impact", label: "Impact" },
+    { href: "/order", label: "Order", isRoute: true }
   ];
 
   return (
@@ -81,14 +82,25 @@ const Navbar = () => {
           {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-slate-600 hover:text-teal-600 font-medium transition-colors"
-                data-testid={`nav-${link.label.toLowerCase().replace(' ', '-')}`}
-              >
-                {link.label}
-              </a>
+              link.isRoute ? (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-slate-600 hover:text-teal-600 font-medium transition-colors"
+                  data-testid={`nav-${link.label.toLowerCase().replace(' ', '-')}`}
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-slate-600 hover:text-teal-600 font-medium transition-colors"
+                  data-testid={`nav-${link.label.toLowerCase().replace(' ', '-')}`}
+                >
+                  {link.label}
+                </a>
+              )
             ))}
           </div>
 
@@ -180,11 +192,11 @@ const HeroSection = () => {
             <motion.div variants={fadeInUp} className="flex flex-wrap gap-4">
               <Button 
                 size="lg"
-                className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-6 text-lg font-semibold btn-primary shadow-lg"
+                className="bg-slate-400 text-white rounded-full px-8 py-6 text-lg font-semibold cursor-default"
                 data-testid="hero-cta-btn"
+                disabled
               >
-                Pre-Order Now
-                <ChevronRight className="w-5 h-5 ml-2" />
+                Coming Soon
               </Button>
               <Button 
                 size="lg"
@@ -882,11 +894,11 @@ const CTASection = () => {
           <motion.div variants={fadeInUp} className="flex flex-wrap justify-center gap-4">
             <Button 
               size="lg"
-              className="bg-teal-500 hover:bg-teal-600 text-white rounded-full px-10 py-6 text-lg font-semibold btn-primary shadow-lg shadow-teal-500/30"
+              className="bg-slate-500 text-white rounded-full px-10 py-6 text-lg font-semibold cursor-default"
               data-testid="cta-preorder-btn"
+              disabled
             >
-              Pre-Order Now - $79.99
-              <ChevronRight className="w-5 h-5 ml-2" />
+              Coming Soon
             </Button>
             <Button 
               size="lg"
