@@ -984,6 +984,231 @@ const Footer = () => {
   );
 };
 
+// Premium Subscription Page Component
+const PremiumPage = () => {
+  const features = [
+    {
+      icon: Activity,
+      title: "Advanced Adherence Analytics",
+      description: "Detailed reports on medication patterns, streaks, missed doses, and trends over time. Understand your health journey better."
+    },
+    {
+      icon: Users,
+      title: "Multi-User Caregiver Dashboard",
+      description: "Connect multiple family members and caregivers to monitor a single device. Everyone stays informed in real-time."
+    },
+    {
+      icon: Clock,
+      title: "Extended Data Storage",
+      description: "Access up to 2 years of medication history. Perfect for doctor visits, insurance claims, and long-term health tracking."
+    },
+    {
+      icon: Bell,
+      title: "SMS & Email Alerts",
+      description: "Receive instant notifications via text message and email when doses are missed or suspicious activity is detected."
+    },
+    {
+      icon: Shield,
+      title: "Priority Support",
+      description: "Get faster response times and dedicated support channels for any questions or technical issues."
+    },
+    {
+      icon: Zap,
+      title: "Smart Insights",
+      description: "AI-powered recommendations to optimize medication schedules based on your adherence patterns."
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 nav-blur shadow-soft border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="flex items-center justify-between h-20">
+            <a href="/" className="flex items-center gap-2 group">
+              <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Lock className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold text-slate-900">PillLock</span>
+            </a>
+            <a href="/" className="text-slate-600 hover:text-teal-600 font-medium transition-colors">
+              ← Back to Home
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="pt-32 pb-16 px-6 md:px-12 bg-gradient-to-b from-teal-50 to-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-teal-100 text-teal-700 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+              <Zap className="w-4 h-4" />
+              Premium Subscription
+            </motion.div>
+            
+            <motion.h1 
+              variants={fadeInUp}
+              className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4"
+            >
+              Unlock the Full Power of PillLock
+            </motion.h1>
+            
+            <motion.p 
+              variants={fadeInUp}
+              className="text-lg text-slate-600 mb-8 max-w-2xl mx-auto"
+            >
+              Enhanced monitoring, advanced analytics, and premium support to keep you and your loved ones safe and informed.
+            </motion.p>
+
+            <motion.div variants={fadeInUp} className="flex items-center justify-center gap-2 mb-8">
+              <span className="text-5xl font-bold text-slate-900">$4.99</span>
+              <span className="text-slate-500 text-xl">/month</span>
+            </motion.div>
+
+            <motion.div variants={fadeInUp}>
+              <Button 
+                size="lg"
+                className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-10 py-6 text-lg font-semibold btn-primary shadow-lg"
+              >
+                Subscribe Now
+                <ChevronRight className="w-5 h-5 ml-2" />
+              </Button>
+              <p className="text-sm text-slate-500 mt-3">Cancel anytime. No commitment required.</p>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Features Grid */}
+      <section className="py-20 px-6 md:px-12">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+          >
+            <motion.h2 variants={fadeInUp} className="text-3xl font-bold text-slate-900 text-center mb-12">
+              Everything Included in Premium
+            </motion.h2>
+            
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {features.map((feature, index) => (
+                <motion.div
+                  key={index}
+                  variants={fadeInUp}
+                  className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft hover:shadow-floating transition-shadow"
+                >
+                  <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center mb-4">
+                    <feature.icon className="w-6 h-6 text-teal-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
+                  <p className="text-slate-600">{feature.description}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Comparison */}
+      <section className="py-20 px-6 md:px-12 bg-slate-50">
+        <div className="max-w-4xl mx-auto">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+          >
+            <motion.h2 variants={fadeInUp} className="text-3xl font-bold text-slate-900 text-center mb-12">
+              Free vs Premium
+            </motion.h2>
+            
+            <motion.div variants={fadeInUp} className="bg-white rounded-2xl overflow-hidden shadow-soft">
+              <div className="grid grid-cols-3 bg-slate-100 p-4 font-semibold text-slate-700">
+                <div>Feature</div>
+                <div className="text-center">Free</div>
+                <div className="text-center text-teal-600">Premium</div>
+              </div>
+              {[
+                { feature: "Basic App Access", free: true, premium: true },
+                { feature: "Dose Reminders", free: true, premium: true },
+                { feature: "7-Day History", free: true, premium: true },
+                { feature: "Advanced Analytics", free: false, premium: true },
+                { feature: "Multi-User Dashboard", free: false, premium: true },
+                { feature: "2-Year Data Storage", free: false, premium: true },
+                { feature: "SMS & Email Alerts", free: false, premium: true },
+                { feature: "Priority Support", free: false, premium: true },
+                { feature: "Smart Insights", free: false, premium: true }
+              ].map((item, index) => (
+                <div key={index} className="grid grid-cols-3 p-4 border-t border-slate-100">
+                  <div className="text-slate-700">{item.feature}</div>
+                  <div className="text-center">
+                    {item.free ? (
+                      <Check className="w-5 h-5 text-green-500 mx-auto" />
+                    ) : (
+                      <X className="w-5 h-5 text-slate-300 mx-auto" />
+                    )}
+                  </div>
+                  <div className="text-center">
+                    <Check className="w-5 h-5 text-teal-600 mx-auto" />
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 px-6 md:px-12 bg-teal-600">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+            Ready to Go Premium?
+          </h2>
+          <p className="text-teal-100 text-lg mb-8">
+            Join thousands of families who trust PillLock Premium for complete peace of mind.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button 
+              size="lg"
+              className="bg-white text-teal-700 hover:bg-teal-50 rounded-full px-10 py-6 text-lg font-semibold"
+            >
+              Subscribe for $4.99/month
+            </Button>
+            <Button 
+              size="lg"
+              variant="outline"
+              className="border-white/30 text-white hover:bg-white/10 rounded-full px-10 py-6 text-lg font-medium"
+              onClick={() => window.location.href = '/'}
+            >
+              Back to Home
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white py-8 px-6 md:px-12">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
+              <Lock className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold">PillLock</span>
+          </div>
+          <p className="text-slate-500 text-sm">© 2026 PillLock. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
 // Order Page Component
 const OrderPage = () => {
   return (
