@@ -1381,6 +1381,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/order" element={<OrderPage />} />
+        <Route path="/premium" element={<PremiumPage />} />
         <Route path="*" element={<LandingPage />} />
       </Routes>
     </BrowserRouter>
