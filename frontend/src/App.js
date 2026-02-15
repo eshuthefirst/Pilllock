@@ -695,7 +695,9 @@ const PricingSection = () => {
         "Basic companion app access",
         "1-year warranty"
       ],
-      highlighted: false
+      highlighted: false,
+      link: "/order",
+      buttonText: "Buy Now"
     },
     {
       name: "Premium Subscription",
@@ -709,7 +711,9 @@ const PricingSection = () => {
         "Priority support",
         "SMS & email alerts"
       ],
-      highlighted: true
+      highlighted: true,
+      link: "/premium",
+      buttonText: "Subscribe Now"
     },
     {
       name: "Enterprise",
@@ -723,7 +727,9 @@ const PricingSection = () => {
         "Custom branding options",
         "Staff training included"
       ],
-      highlighted: false
+      highlighted: false,
+      link: null,
+      buttonText: "Contact Sales"
     }
   ];
 
@@ -793,8 +799,9 @@ const PricingSection = () => {
                         : "bg-slate-100 hover:bg-slate-200 text-slate-900"
                     }`}
                     data-testid={`pricing-btn-${index}`}
+                    onClick={() => plan.link && (window.location.href = plan.link)}
                   >
-                    {plan.highlighted ? "Subscribe Now" : plan.name === "Enterprise" ? "Contact Sales" : "Buy Now"}
+                    {plan.buttonText}
                   </Button>
                 </CardContent>
               </Card>
