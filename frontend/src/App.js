@@ -978,46 +978,6 @@ const Footer = () => {
 
 // Order Page Component
 const OrderPage = () => {
-  const specifications = [
-    { label: "Authentication", value: "Biometric fingerprint sensor (capacitive)" },
-    { label: "Unlock Time", value: "< 0.5 seconds" },
-    { label: "Accuracy Rate", value: "99%+ true approval rate" },
-    { label: "Compartments", value: "7-day organization (28 compartments)" },
-    { label: "Security", value: "Tamper detection sensors" },
-    { label: "Connectivity", value: "GSM module for instant alerts" },
-    { label: "Backup Access", value: "Emergency PIN override" },
-    { label: "Battery", value: "Rechargeable, 30-day standby" },
-    { label: "Dimensions", value: "8\" x 6\" x 3\" (compact design)" },
-    { label: "Weight", value: "< 1.5 lbs" }
-  ];
-
-  const features = [
-    {
-      title: "Biometric Security",
-      description: "Instant fingerprint authentication ensures only authorized users can access medications. No PINs to forget, no keys to lose."
-    },
-    {
-      title: "Tamper Detection",
-      description: "Advanced sensors detect any attempt to force open or move the device, immediately alerting caregivers and logging the event."
-    },
-    {
-      title: "Real-Time Notifications",
-      description: "Caregivers receive instant alerts for missed doses, unauthorized access attempts, low battery, and successful dispensing."
-    },
-    {
-      title: "Companion Mobile App",
-      description: "Set medication schedules, view adherence history, manage multiple users, and receive smart reminders—all from your smartphone."
-    },
-    {
-      title: "Emergency Override",
-      description: "In case of biometric failure, a secure backup PIN ensures critical medications are never delayed. All overrides are logged."
-    },
-    {
-      title: "Precision Dispensing",
-      description: "Lead screw actuator mechanism ensures exact dose dispensing with medical-grade precision every time."
-    }
-  ];
-
   return (
     <div className="min-h-screen bg-white">
       {/* Navigation */}
@@ -1037,41 +997,40 @@ const OrderPage = () => {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto">
+      {/* Main Content */}
+      <section className="pt-32 pb-20 px-6 md:px-12 min-h-screen flex items-center">
+        <div className="max-w-6xl mx-auto w-full">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Product Image - Question Mark */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8 }}
-              className="relative order-2 lg:order-1"
+              className="relative"
             >
               <div className="bg-slate-100 rounded-3xl aspect-square flex items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-teal-50 to-slate-100" />
                 <div className="relative z-10 text-center">
-                  <div className="text-[200px] font-bold text-teal-600/20 select-none">?</div>
-                  <p className="text-slate-500 text-lg -mt-12">Product Image Coming Soon</p>
+                  <div className="text-[180px] md:text-[220px] font-bold text-teal-600/30 select-none leading-none">?</div>
                 </div>
-                {/* Floating elements */}
+                {/* Floating badges */}
                 <motion.div
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute top-8 right-8 glass-card rounded-xl p-3"
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute top-6 right-6 glass-card rounded-xl px-4 py-2"
                 >
                   <div className="flex items-center gap-2">
-                    <Fingerprint className="w-5 h-5 text-teal-600" />
+                    <Fingerprint className="w-4 h-4 text-teal-600" />
                     <span className="text-sm font-medium text-slate-700">Biometric</span>
                   </div>
                 </motion.div>
                 <motion.div
-                  animate={{ y: [0, 10, 0] }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="absolute bottom-8 left-8 glass-card rounded-xl p-3"
+                  animate={{ y: [0, 8, 0] }}
+                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                  className="absolute bottom-6 left-6 glass-card rounded-xl px-4 py-2"
                 >
                   <div className="flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-teal-600" />
+                    <Shield className="w-4 h-4 text-teal-600" />
                     <span className="text-sm font-medium text-slate-700">Secure</span>
                   </div>
                 </motion.div>
@@ -1083,11 +1042,11 @@ const OrderPage = () => {
               initial="hidden"
               animate="visible"
               variants={staggerContainer}
-              className="order-1 lg:order-2"
             >
-              <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
+              {/* Not Available Badge */}
+              <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold mb-6">
                 <Clock className="w-4 h-4" />
-                Coming Soon
+                Not Available Yet
               </motion.div>
               
               <motion.h1 
@@ -1097,48 +1056,51 @@ const OrderPage = () => {
                 PillLock Smart Dispenser
               </motion.h1>
               
-              <motion.p variants={fadeInUp} className="text-2xl text-teal-600 font-bold mb-6">
+              <motion.p variants={fadeInUp} className="text-3xl text-teal-600 font-bold mb-6">
                 $79.99
               </motion.p>
               
               <motion.p 
                 variants={fadeInUp}
-                className="text-lg text-slate-600 mb-8"
+                className="text-lg text-slate-600 mb-6 leading-relaxed"
               >
-                The world's first biometric, tamper-resistant medication dispenser designed to ensure the right person accesses the right medication at the right time—every time.
+                The world's first biometric, tamper-resistant medication dispenser. PillLock ensures the right person accesses the right medication at the right time—every time.
               </motion.p>
 
-              <motion.div variants={fadeInUp} className="flex flex-wrap gap-4 mb-8">
+              <motion.p 
+                variants={fadeInUp}
+                className="text-slate-600 mb-8 leading-relaxed"
+              >
+                Featuring instant fingerprint authentication (under 0.5 seconds), tamper detection sensors, real-time caregiver alerts, and a companion mobile app for complete medication management. Perfect for seniors, chronic illness patients, and healthcare facilities.
+              </motion.p>
+
+              {/* Pre-Order Button */}
+              <motion.div variants={fadeInUp} className="mb-8">
                 <Button 
                   size="lg"
-                  className="bg-slate-400 text-white rounded-full px-8 py-6 text-lg font-semibold cursor-default"
-                  disabled
+                  className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-10 py-6 text-lg font-semibold btn-primary shadow-lg w-full sm:w-auto"
                 >
-                  Coming Soon
+                  Pre-Order Now
+                  <ChevronRight className="w-5 h-5 ml-2" />
                 </Button>
-                <Button 
-                  size="lg"
-                  variant="outline"
-                  className="rounded-full px-8 py-6 text-lg font-medium border-slate-200 hover:border-teal-300 hover:bg-teal-50"
-                  onClick={() => window.location.href = '/#features'}
-                >
-                  Learn More
-                </Button>
+                <p className="text-sm text-slate-500 mt-3">
+                  Product coming soon. Pre-order to secure your spot.
+                </p>
               </motion.div>
 
               {/* Quick Stats */}
-              <motion.div variants={fadeInUp} className="grid grid-cols-3 gap-4">
-                <div className="bg-slate-50 rounded-xl p-4 text-center">
+              <motion.div variants={fadeInUp} className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200">
+                <div className="text-center">
                   <div className="text-2xl font-bold text-slate-900">&lt;0.5s</div>
-                  <div className="text-sm text-slate-500">Unlock</div>
+                  <div className="text-sm text-slate-500">Unlock Time</div>
                 </div>
-                <div className="bg-slate-50 rounded-xl p-4 text-center">
+                <div className="text-center">
                   <div className="text-2xl font-bold text-slate-900">99%+</div>
                   <div className="text-sm text-slate-500">Accuracy</div>
                 </div>
-                <div className="bg-slate-50 rounded-xl p-4 text-center">
+                <div className="text-center">
                   <div className="text-2xl font-bold text-slate-900">24/7</div>
-                  <div className="text-sm text-slate-500">Alerts</div>
+                  <div className="text-sm text-slate-500">Monitoring</div>
                 </div>
               </motion.div>
             </motion.div>
@@ -1146,183 +1108,8 @@ const OrderPage = () => {
         </div>
       </section>
 
-      {/* What is PillLock Section */}
-      <section className="py-20 px-6 md:px-12 bg-slate-50">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-          >
-            <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl font-bold text-slate-900 mb-6">
-              What is PillLock?
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="prose prose-lg max-w-none text-slate-600 space-y-4">
-              <p>
-                <strong>PillLock</strong> is a revolutionary biometric smart medication dispenser designed to solve one of healthcare's most persistent problems: medication non-adherence. Every year, millions of patients—especially seniors and those with chronic conditions—miss doses, take wrong medications, or accidentally double-dose, leading to preventable hospitalizations and billions in healthcare costs.
-              </p>
-              <p>
-                Unlike traditional pill organizers that rely entirely on memory, or bulky smart dispensers that are slow and lack security, PillLock combines <strong>four critical elements</strong> that competitors fail to integrate: <span className="text-teal-600 font-semibold">speed, security, monitoring, and tamper prevention</span>.
-              </p>
-              <p>
-                The device uses advanced capacitive fingerprint technology to authenticate users in under 0.5 seconds with 99%+ accuracy. Once verified, the correct compartment unlocks and dispenses the exact dose needed. Every action is logged and shared with caregivers in real-time through our companion mobile app.
-              </p>
-              <p>
-                If someone attempts to force open the device, move it without authorization, or access it without proper credentials, the built-in tamper detection sensors immediately trigger alerts to designated caregivers—creating accountability and safety that traditional pill boxes simply cannot offer.
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Who is it for Section */}
-      <section className="py-20 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-          >
-            <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl font-bold text-slate-900 mb-8">
-              Who is PillLock For?
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-                <div className="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center mb-4">
-                  <Heart className="w-6 h-6 text-rose-600" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Seniors</h3>
-                <p className="text-slate-600">Managing multiple prescriptions daily who want to maintain independence while ensuring medication safety.</p>
-              </div>
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
-                  <Activity className="w-6 h-6 text-blue-600" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Chronic Illness Patients</h3>
-                <p className="text-slate-600">Those with conditions like diabetes, heart disease, or mental health disorders requiring strict medication adherence.</p>
-              </div>
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
-                  <Users className="w-6 h-6 text-purple-600" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Caregivers & Families</h3>
-                <p className="text-slate-600">Family members and professional caregivers who need real-time visibility into their loved ones' medication adherence.</p>
-              </div>
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
-                  <Building2 className="w-6 h-6 text-green-600" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Senior Living Facilities</h3>
-                <p className="text-slate-600">Assisted living and nursing homes that need secure, accountable medication management for residents.</p>
-              </div>
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-                <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
-                  <Shield className="w-6 h-6 text-orange-600" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Mental Health Facilities</h3>
-                <p className="text-slate-600">Facilities managing controlled substances that require secure access and comprehensive audit trails.</p>
-              </div>
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-                <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center mb-4">
-                  <Pill className="w-6 h-6 text-teal-600" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Post-Discharge Patients</h3>
-                <p className="text-slate-600">Patients recovering at home after hospital stays who need reliable medication management during recovery.</p>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-20 px-6 md:px-12 bg-slate-900">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-          >
-            <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl font-bold text-white mb-4">
-              Key Features
-            </motion.h2>
-            <motion.p variants={fadeInUp} className="text-slate-400 mb-12 max-w-2xl">
-              Every feature designed with one goal: ensuring the right medication reaches the right person at the right time.
-            </motion.p>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {features.map((feature, index) => (
-                <motion.div
-                  key={index}
-                  variants={fadeInUp}
-                  className="bg-slate-800 border border-slate-700 rounded-2xl p-6"
-                >
-                  <h3 className="text-xl font-bold text-white mb-3">{feature.title}</h3>
-                  <p className="text-slate-400">{feature.description}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Specifications Section */}
-      <section className="py-20 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-          >
-            <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl font-bold text-slate-900 mb-8">
-              Technical Specifications
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="bg-slate-50 rounded-2xl overflow-hidden">
-              <div className="divide-y divide-slate-200">
-                {specifications.map((spec, index) => (
-                  <div key={index} className="flex flex-col sm:flex-row sm:items-center p-4 hover:bg-slate-100 transition-colors">
-                    <div className="font-semibold text-slate-900 sm:w-1/3 mb-1 sm:mb-0">{spec.label}</div>
-                    <div className="text-slate-600 sm:w-2/3">{spec.value}</div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 px-6 md:px-12 bg-teal-600">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-            Be the First to Know
-          </h2>
-          <p className="text-teal-100 text-lg mb-8">
-            PillLock is coming soon. Sign up to be notified when pre-orders open.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              size="lg"
-              className="bg-white text-teal-700 hover:bg-teal-50 rounded-full px-8 py-6 text-lg font-semibold"
-            >
-              Notify Me
-            </Button>
-            <Button 
-              size="lg"
-              variant="outline"
-              className="border-white/30 text-white hover:bg-white/10 rounded-full px-8 py-6 text-lg font-medium"
-              onClick={() => window.location.href = '/'}
-            >
-              Back to Home
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-slate-900 text-white py-12 px-6 md:px-12">
+      {/* Simple Footer */}
+      <footer className="bg-slate-900 text-white py-8 px-6 md:px-12">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
