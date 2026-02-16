@@ -993,6 +993,33 @@ const Footer = () => {
 
 // Premium Subscription Page Component
 const PremiumPage = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleSubscribe = async () => {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const response = await axios.post(`${API}/payments/checkout`, {
+        product_id: "premium_monthly",
+        origin_url: window.location.origin,
+        metadata: {
+          source: "web_premium_page"
+        }
+      });
+      
+      // Redirect to Stripe Checkout
+      if (response.data.url) {
+        window.location.href = response.data.url;
+      }
+    } catch (err) {
+      console.error("Payment error:", err);
+      setError("Failed to initiate subscription. Please try again.");
+      setIsLoading(false);
+    }
+  };
+
   const features = [
     {
       icon: Activity,
@@ -1078,14 +1105,32 @@ const PremiumPage = () => {
             </motion.div>
 
             <motion.div variants={fadeInUp}>
+              {error && (
+                <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 inline-flex items-center gap-2">
+                  <XCircle className="w-5 h-5" />
+                  {error}
+                </div>
+              )}
               <Button 
                 size="lg"
                 className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-10 py-6 text-lg font-semibold btn-primary shadow-lg"
+                onClick={handleSubscribe}
+                disabled={isLoading}
+                data-testid="subscribe-btn"
               >
-                Subscribe Now
-                <ChevronRight className="w-5 h-5 ml-2" />
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    Subscribe Now
+                    <ChevronRight className="w-5 h-5 ml-2" />
+                  </>
+                )}
               </Button>
-              <p className="text-sm text-slate-500 mt-3">Cancel anytime. No commitment required.</p>
+              <p className="text-sm text-slate-500 mt-3">Cancel anytime. Secure payment via Stripe.</p>
             </motion.div>
           </motion.div>
         </div>
@@ -1185,8 +1230,10 @@ const PremiumPage = () => {
             <Button 
               size="lg"
               className="bg-white text-teal-700 hover:bg-teal-50 rounded-full px-10 py-6 text-lg font-semibold"
+              onClick={handleSubscribe}
+              disabled={isLoading}
             >
-              Subscribe for $4.99/month
+              {isLoading ? "Processing..." : "Subscribe for $4.99/month"}
             </Button>
             <Button 
               size="lg"
