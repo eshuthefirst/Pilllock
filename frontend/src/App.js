@@ -1,7 +1,8 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import axios from "axios";
 import { 
   Fingerprint, 
   Shield, 
@@ -20,10 +21,16 @@ import {
   AlertTriangle,
   Zap,
   Activity,
-  ChevronDown
+  ChevronDown,
+  Loader2,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 // Animation variants
 const fadeInUp = {
