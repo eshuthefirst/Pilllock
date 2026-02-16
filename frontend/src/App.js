@@ -1456,6 +1456,198 @@ const OrderPage = () => {
   );
 };
 
+// Payment Success Page
+const PaymentSuccessPage = () => {
+  const [searchParams] = useSearchParams();
+  const [status, setStatus] = useState("loading");
+  const [paymentDetails, setPaymentDetails] = useState(null);
+  const sessionId = searchParams.get("session_id");
+
+  useEffect(() => {
+    const checkPaymentStatus = async () => {
+      if (!sessionId) {
+        setStatus("error");
+        return;
+      }
+
+      let attempts = 0;
+      const maxAttempts = 5;
+      const pollInterval = 2000;
+
+      const poll = async () => {
+        try {
+          const response = await axios.get(`${API}/payments/status/${sessionId}`);
+          
+          if (response.data.payment_status === "paid") {
+            setStatus("success");
+            setPaymentDetails(response.data);
+            return;
+          } else if (response.data.status === "expired") {
+            setStatus("expired");
+            return;
+          }
+
+          attempts++;
+          if (attempts < maxAttempts) {
+            setTimeout(poll, pollInterval);
+          } else {
+            setStatus("pending");
+          }
+        } catch (err) {
+          console.error("Error checking payment:", err);
+          setStatus("error");
+        }
+      };
+
+      poll();
+    };
+
+    checkPaymentStatus();
+  }, [sessionId]);
+
+  return (
+    <div className="min-h-screen bg-white flex items-center justify-center px-6">
+      <div className="max-w-md w-full text-center">
+        {status === "loading" && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <Loader2 className="w-16 h-16 text-teal-600 mx-auto animate-spin mb-6" />
+            <h1 className="text-2xl font-bold text-slate-900 mb-2">Processing Payment...</h1>
+            <p className="text-slate-600">Please wait while we confirm your payment.</p>
+          </motion.div>
+        )}
+
+        {status === "success" && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+          >
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-10 h-10 text-green-600" />
+            </div>
+            <h1 className="text-3xl font-bold text-slate-900 mb-2">Payment Successful!</h1>
+            <p className="text-slate-600 mb-6">
+              Thank you for your purchase. {paymentDetails?.product_name && `You've ordered: ${paymentDetails.product_name}`}
+            </p>
+            {paymentDetails?.amount && (
+              <p className="text-2xl font-bold text-teal-600 mb-6">
+                ${paymentDetails.amount.toFixed(2)} {paymentDetails.currency?.toUpperCase()}
+              </p>
+            )}
+            <Button
+              className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-4"
+              onClick={() => window.location.href = "/"}
+            >
+              Back to Home
+            </Button>
+          </motion.div>
+        )}
+
+        {status === "error" && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <XCircle className="w-10 h-10 text-red-600" />
+            </div>
+            <h1 className="text-3xl font-bold text-slate-900 mb-2">Payment Error</h1>
+            <p className="text-slate-600 mb-6">
+              We couldn't verify your payment. Please contact support if you were charged.
+            </p>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-4"
+              onClick={() => window.location.href = "/"}
+            >
+              Back to Home
+            </Button>
+          </motion.div>
+        )}
+
+        {status === "expired" && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Clock className="w-10 h-10 text-orange-600" />
+            </div>
+            <h1 className="text-3xl font-bold text-slate-900 mb-2">Session Expired</h1>
+            <p className="text-slate-600 mb-6">
+              Your payment session has expired. Please try again.
+            </p>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-4"
+              onClick={() => window.location.href = "/order"}
+            >
+              Try Again
+            </Button>
+          </motion.div>
+        )}
+
+        {status === "pending" && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Clock className="w-10 h-10 text-yellow-600" />
+            </div>
+            <h1 className="text-3xl font-bold text-slate-900 mb-2">Payment Pending</h1>
+            <p className="text-slate-600 mb-6">
+              Your payment is still being processed. You'll receive a confirmation email shortly.
+            </p>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-4"
+              onClick={() => window.location.href = "/"}
+            >
+              Back to Home
+            </Button>
+          </motion.div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Payment Cancelled Page
+const PaymentCancelledPage = () => {
+  return (
+    <div className="min-h-screen bg-white flex items-center justify-center px-6">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="max-w-md w-full text-center"
+      >
+        <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <X className="w-10 h-10 text-slate-600" />
+        </div>
+        <h1 className="text-3xl font-bold text-slate-900 mb-2">Payment Cancelled</h1>
+        <p className="text-slate-600 mb-6">
+          Your payment was cancelled. No charges were made to your account.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button
+            className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-4"
+            onClick={() => window.location.href = "/order"}
+          >
+            Try Again
+          </Button>
+          <Button
+            variant="outline"
+            className="rounded-full px-8 py-4"
+            onClick={() => window.location.href = "/"}
+          >
+            Back to Home
+          </Button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
 // Main Landing Page
 const LandingPage = () => {
   return (
