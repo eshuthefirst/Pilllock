@@ -1218,6 +1218,33 @@ const PremiumPage = () => {
 
 // Order Page Component
 const OrderPage = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handlePreOrder = async () => {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const response = await axios.post(`${API}/payments/checkout`, {
+        product_id: "pilllock_device",
+        origin_url: window.location.origin,
+        metadata: {
+          source: "web_order_page"
+        }
+      });
+      
+      // Redirect to Stripe Checkout
+      if (response.data.url) {
+        window.location.href = response.data.url;
+      }
+    } catch (err) {
+      console.error("Payment error:", err);
+      setError("Failed to initiate payment. Please try again.");
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       {/* Navigation */}
@@ -1283,10 +1310,10 @@ const OrderPage = () => {
               animate="visible"
               variants={staggerContainer}
             >
-              {/* Not Available Badge */}
-              <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold mb-6">
-                <Clock className="w-4 h-4" />
-                Not Available Yet
+              {/* Pre-Order Badge */}
+              <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-teal-100 text-teal-700 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+                <Zap className="w-4 h-4" />
+                Pre-Order Available
               </motion.div>
               
               <motion.h1 
@@ -1316,15 +1343,33 @@ const OrderPage = () => {
 
               {/* Pre-Order Button */}
               <motion.div variants={fadeInUp} className="mb-8">
+                {error && (
+                  <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 flex items-center gap-2">
+                    <XCircle className="w-5 h-5" />
+                    {error}
+                  </div>
+                )}
                 <Button 
                   size="lg"
                   className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-10 py-6 text-lg font-semibold btn-primary shadow-lg w-full sm:w-auto"
+                  onClick={handlePreOrder}
+                  disabled={isLoading}
+                  data-testid="preorder-btn"
                 >
-                  Pre-Order Now
-                  <ChevronRight className="w-5 h-5 ml-2" />
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      Pre-Order Now
+                      <ChevronRight className="w-5 h-5 ml-2" />
+                    </>
+                  )}
                 </Button>
                 <p className="text-sm text-slate-500 mt-3">
-                  Product coming soon. Pre-order to secure your spot.
+                  Secure payment powered by Stripe. Ships when available.
                 </p>
               </motion.div>
 
