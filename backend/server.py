@@ -4,12 +4,14 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import asyncio
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone
 from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
+import resend
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -21,6 +23,15 @@ db = client[os.environ['DB_NAME']]
 
 # Stripe configuration
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
+
+# Resend configuration
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'eshwarsg2000@gmail.com')
+
+# Initialize Resend
+if RESEND_API_KEY:
+    resend.api_key = RESEND_API_KEY
 
 # Fixed product packages (security: never accept prices from frontend)
 PRODUCTS = {
@@ -41,6 +52,13 @@ app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 # Define Models
 class StatusCheck(BaseModel):
@@ -71,6 +89,27 @@ class PaymentTransaction(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class ContactFormRequest(BaseModel):
+    name: str
+    email: EmailStr
+    company: Optional[str] = None
+    phone: Optional[str] = None
+    facility_type: Optional[str] = None
+    num_devices: Optional[str] = None
+    message: str
+
+class ContactSubmission(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    email: str
+    company: Optional[str] = None
+    phone: Optional[str] = None
+    facility_type: Optional[str] = None
+    num_devices: Optional[str] = None
+    message: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 # Basic routes
 @api_router.get("/")
 async def root():
@@ -92,6 +131,113 @@ async def get_status_checks():
         if isinstance(check['timestamp'], str):
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     return status_checks
+
+# Contact form route
+@api_router.post("/contact")
+async def submit_contact_form(request: ContactFormRequest):
+    """Submit a contact form and send email notification"""
+    
+    # Save to database
+    submission = ContactSubmission(
+        name=request.name,
+        email=request.email,
+        company=request.company,
+        phone=request.phone,
+        facility_type=request.facility_type,
+        num_devices=request.num_devices,
+        message=request.message
+    )
+    
+    submission_doc = submission.model_dump()
+    submission_doc['created_at'] = submission_doc['created_at'].isoformat()
+    await db.contact_submissions.insert_one(submission_doc)
+    
+    # Build email HTML
+    html_content = f"""
+    <html>
+    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2 style="color: #0D9488; border-bottom: 2px solid #0D9488; padding-bottom: 10px;">
+                New Enterprise Inquiry from PillLock Website
+            </h2>
+            
+            <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                <tr>
+                    <td style="padding: 10px; background-color: #f1f5f9; font-weight: bold; width: 150px;">Name:</td>
+                    <td style="padding: 10px; background-color: #f8fafc;">{request.name}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; background-color: #f1f5f9; font-weight: bold;">Email:</td>
+                    <td style="padding: 10px; background-color: #f8fafc;">{request.email}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; background-color: #f1f5f9; font-weight: bold;">Company:</td>
+                    <td style="padding: 10px; background-color: #f8fafc;">{request.company or 'Not provided'}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; background-color: #f1f5f9; font-weight: bold;">Phone:</td>
+                    <td style="padding: 10px; background-color: #f8fafc;">{request.phone or 'Not provided'}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; background-color: #f1f5f9; font-weight: bold;">Facility Type:</td>
+                    <td style="padding: 10px; background-color: #f8fafc;">{request.facility_type or 'Not provided'}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; background-color: #f1f5f9; font-weight: bold;">Estimated Devices:</td>
+                    <td style="padding: 10px; background-color: #f8fafc;">{request.num_devices or 'Not provided'}</td>
+                </tr>
+            </table>
+            
+            <div style="margin-top: 20px; padding: 15px; background-color: #f8fafc; border-left: 4px solid #0D9488;">
+                <h3 style="margin-top: 0; color: #0D9488;">Message:</h3>
+                <p style="white-space: pre-wrap;">{request.message}</p>
+            </div>
+            
+            <p style="margin-top: 30px; font-size: 12px; color: #64748b;">
+                This inquiry was submitted via the PillLock website contact form.<br>
+                Submitted at: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
+            </p>
+        </div>
+    </body>
+    </html>
+    """
+    
+    # Send email via Resend
+    try:
+        if RESEND_API_KEY and RESEND_API_KEY != 're_your_api_key_here':
+            params = {
+                "from": SENDER_EMAIL,
+                "to": [CONTACT_EMAIL],
+                "subject": f"PillLock Enterprise Inquiry from {request.name}",
+                "html": html_content,
+                "reply_to": request.email
+            }
+            
+            email_result = await asyncio.to_thread(resend.Emails.send, params)
+            logger.info(f"Email sent successfully: {email_result}")
+            
+            return {
+                "status": "success",
+                "message": "Thank you for your inquiry! We'll get back to you within 24-48 hours.",
+                "email_sent": True
+            }
+        else:
+            logger.warning("Resend API key not configured, email not sent")
+            return {
+                "status": "success",
+                "message": "Thank you for your inquiry! We've received your message and will get back to you soon.",
+                "email_sent": False,
+                "note": "Email notification pending configuration"
+            }
+            
+    except Exception as e:
+        logger.error(f"Failed to send email: {str(e)}")
+        # Still return success since we saved to database
+        return {
+            "status": "success",
+            "message": "Thank you for your inquiry! We've received your message and will get back to you soon.",
+            "email_sent": False
+        }
 
 # Payment routes
 @api_router.post("/payments/checkout")
@@ -258,13 +404,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
