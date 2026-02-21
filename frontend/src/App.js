@@ -942,11 +942,10 @@ const Footer = () => {
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <img 
-                src="https://customer-assets.emergentagent.com/job_pilllock/artifacts/50hujfoj_image_2026-02-21_114720136.png" 
-                alt="PillLock Logo" 
-                className="h-10 w-auto"
-              />
+              <div className="w-10 h-10 bg-teal-500 rounded-xl flex items-center justify-center">
+                <Lock className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold">PillLock</span>
             </div>
             <p className="text-slate-400 max-w-md mb-6">
               The biometric, tamper-resistant medication dispenser that ensures the right person accesses the right medication at the right time.
