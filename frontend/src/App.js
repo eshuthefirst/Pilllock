@@ -736,7 +736,7 @@ const PricingSection = () => {
         "Staff training included"
       ],
       highlighted: false,
-      link: null,
+      link: "/contact-sales",
       buttonText: "Contact Sales"
     }
   ];
