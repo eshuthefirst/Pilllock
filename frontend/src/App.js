@@ -922,6 +922,7 @@ const CTASection = () => {
               variant="outline"
               className="rounded-full px-10 py-6 text-lg font-medium border-white/30 text-white hover:bg-white/10"
               data-testid="cta-contact-btn"
+              onClick={() => window.location.href = '/contact-sales'}
             >
               Contact Sales
             </Button>
