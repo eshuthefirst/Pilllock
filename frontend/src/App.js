@@ -1613,6 +1613,312 @@ const PaymentSuccessPage = () => {
 };
 
 // Payment Cancelled Page
+// Contact Sales Page
+const ContactSalesPage = () => {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    company: "",
+    phone: "",
+    facility_type: "",
+    num_devices: "",
+    message: ""
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      const response = await axios.post(`${API}/contact`, formData);
+      setSubmitStatus({ type: "success", message: response.data.message });
+      setFormData({
+        name: "",
+        email: "",
+        company: "",
+        phone: "",
+        facility_type: "",
+        num_devices: "",
+        message: ""
+      });
+    } catch (err) {
+      console.error("Contact form error:", err);
+      setSubmitStatus({ 
+        type: "error", 
+        message: "Failed to submit. Please try again or email us directly." 
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 nav-blur shadow-soft border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="flex items-center justify-between h-20">
+            <a href="/" className="flex items-center gap-2 group">
+              <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Lock className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold text-slate-900">PillLock</span>
+            </a>
+            <a href="/" className="text-slate-600 hover:text-teal-600 font-medium transition-colors">
+              ← Back to Home
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <section className="pt-32 pb-20 px-6 md:px-12">
+        <div className="max-w-4xl mx-auto">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeInUp} className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+                <Building2 className="w-4 h-4" />
+                Enterprise Solutions
+              </div>
+              <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
+                Contact Our Sales Team
+              </h1>
+              <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+                Looking to deploy PillLock across your healthcare facility? Fill out the form below and our enterprise team will get back to you within 24-48 hours.
+              </p>
+            </motion.div>
+
+            {submitStatus?.type === "success" ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-green-50 border border-green-200 rounded-2xl p-8 text-center"
+              >
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle className="w-8 h-8 text-green-600" />
+                </div>
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">Message Sent!</h2>
+                <p className="text-slate-600 mb-6">{submitStatus.message}</p>
+                <Button
+                  className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 py-4"
+                  onClick={() => window.location.href = "/"}
+                >
+                  Back to Home
+                </Button>
+              </motion.div>
+            ) : (
+              <motion.form
+                variants={fadeInUp}
+                onSubmit={handleSubmit}
+                className="bg-white border border-slate-200 rounded-2xl p-8 shadow-soft"
+              >
+                {submitStatus?.type === "error" && (
+                  <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-6 flex items-center gap-2">
+                    <XCircle className="w-5 h-5" />
+                    {submitStatus.message}
+                  </div>
+                )}
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Name */}
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
+                      placeholder="John Smith"
+                      data-testid="contact-name"
+                    />
+                  </div>
+
+                  {/* Email */}
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
+                      placeholder="john@company.com"
+                      data-testid="contact-email"
+                    />
+                  </div>
+
+                  {/* Company */}
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                      Company / Organization
+                    </label>
+                    <input
+                      type="text"
+                      name="company"
+                      value={formData.company}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
+                      placeholder="ABC Healthcare"
+                      data-testid="contact-company"
+                    />
+                  </div>
+
+                  {/* Phone */}
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
+                      placeholder="+1 (555) 123-4567"
+                      data-testid="contact-phone"
+                    />
+                  </div>
+
+                  {/* Facility Type */}
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                      Facility Type
+                    </label>
+                    <select
+                      name="facility_type"
+                      value={formData.facility_type}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all bg-white"
+                      data-testid="contact-facility"
+                    >
+                      <option value="">Select facility type</option>
+                      <option value="senior_living">Senior Living Facility</option>
+                      <option value="nursing_home">Nursing Home</option>
+                      <option value="hospital">Hospital</option>
+                      <option value="rehab_center">Rehabilitation Center</option>
+                      <option value="mental_health">Mental Health Facility</option>
+                      <option value="home_healthcare">Home Healthcare Provider</option>
+                      <option value="pharmacy">Pharmacy</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+
+                  {/* Number of Devices */}
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                      Estimated Number of Devices
+                    </label>
+                    <select
+                      name="num_devices"
+                      value={formData.num_devices}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all bg-white"
+                      data-testid="contact-devices"
+                    >
+                      <option value="">Select range</option>
+                      <option value="10-50">10-50 devices</option>
+                      <option value="51-100">51-100 devices</option>
+                      <option value="101-250">101-250 devices</option>
+                      <option value="251-500">251-500 devices</option>
+                      <option value="500+">500+ devices</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Message */}
+                <div className="mt-6">
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Your Message / Questions *
+                  </label>
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={5}
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all resize-none"
+                    placeholder="Tell us about your needs, questions about volume pricing, integration requirements, or anything else..."
+                    data-testid="contact-message"
+                  />
+                </div>
+
+                {/* Submit Button */}
+                <div className="mt-8">
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-full py-6 text-lg font-semibold btn-primary"
+                    disabled={isSubmitting}
+                    data-testid="contact-submit"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        Send Message
+                        <ChevronRight className="w-5 h-5 ml-2" />
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <p className="text-sm text-slate-500 text-center mt-4">
+                  We typically respond within 24-48 business hours.
+                </p>
+              </motion.form>
+            )}
+
+            {/* Contact Info */}
+            <motion.div variants={fadeInUp} className="mt-12 text-center">
+              <p className="text-slate-600">
+                Prefer to reach out directly? Email us at{" "}
+                <a href="mailto:eshwarsg2000@gmail.com" className="text-teal-600 font-semibold hover:underline">
+                  eshwarsg2000@gmail.com
+                </a>
+              </p>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white py-8 px-6 md:px-12">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
+              <Lock className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold">PillLock</span>
+          </div>
+          <p className="text-slate-500 text-sm">© 2026 PillLock. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
 const PaymentCancelledPage = () => {
   return (
     <div className="min-h-screen bg-white flex items-center justify-center px-6">
