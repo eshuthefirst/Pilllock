@@ -1061,11 +1061,10 @@ const PremiumPage = () => {
         <div className="max-w-7xl mx-auto px-6 md:px-12">
           <div className="flex items-center justify-between h-20">
             <a href="/" className="flex items-center gap-2 group">
-              <img 
-                src="https://customer-assets.emergentagent.com/job_pilllock/artifacts/50hujfoj_image_2026-02-21_114720136.png" 
-                alt="PillLock Logo" 
-                className="h-10 w-auto"
-              />
+              <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Lock className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold text-slate-900">PillLock</span>
             </a>
             <a href="/" className="text-slate-600 hover:text-teal-600 font-medium transition-colors">
               ← Back to Home
