@@ -1252,11 +1252,10 @@ const PremiumPage = () => {
       <footer className="bg-slate-900 text-white py-8 px-6 md:px-12">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
-            <img 
-              src="https://customer-assets.emergentagent.com/job_pilllock/artifacts/50hujfoj_image_2026-02-21_114720136.png" 
-              alt="PillLock Logo" 
-              className="h-8 w-auto brightness-0 invert"
-            />
+            <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
+              <Lock className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold">PillLock</span>
           </div>
           <p className="text-slate-500 text-sm">© 2026 PillLock. All rights reserved.</p>
         </div>
