@@ -1979,6 +1979,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/order" element={<OrderPage />} />
         <Route path="/premium" element={<PremiumPage />} />
+        <Route path="/contact-sales" element={<ContactSalesPage />} />
         <Route path="/payment-success" element={<PaymentSuccessPage />} />
         <Route path="/payment-cancelled" element={<PaymentCancelledPage />} />
         <Route path="*" element={<LandingPage />} />
